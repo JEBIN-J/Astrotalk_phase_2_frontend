@@ -1,9 +1,13 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io' show Platform;
+import 'dart:math' show Random;
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:intl/intl.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import '../models/astro_models.dart';
+import '../models/astrologer.dart';
 
 /// Centralized Master API Service for AstroTalk Vedic & AI Platform.
 /// 
@@ -17,17 +21,98 @@ class AstroApiService {
   static String _customBaseUrl = '';
   static String authToken = '';
 
+  /// Random ID for this install, so the admin panel can tell app users apart.
+  static String _deviceId = '';
+
+  /// Identifies this install to the backend. Empty on web, which is the admin panel.
+  static Map<String, String> get deviceHeaders => _deviceId.isEmpty
+      ? const {}
+      : {'X-Device-Id': _deviceId, 'X-App-Platform': defaultTargetPlatform.name};
+
+  /// Loads the install ID, creating it on first launch. Call before runApp.
+  static Future<void> initDeviceId() async {
+    if (kIsWeb) return;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      var id = prefs.getString('device_id') ?? '';
+      if (id.isEmpty) {
+        final random = Random.secure();
+        id = List.generate(16, (_) => random.nextInt(256).toRadixString(16).padLeft(2, '0')).join();
+        await prefs.setString('device_id', id);
+      }
+      _deviceId = id;
+    } catch (e) {
+      debugPrint('Could not load device ID: $e');
+    }
+  }
+
+  /// Reports that a home screen section was opened. Never blocks or fails the UI.
+  static Future<void> trackSectionOpened(String section) async {
+    if (_deviceId.isEmpty) return;
+    final profile = GlobalBirthProfile();
+    try {
+      await http
+          .post(
+            Uri.parse('$baseUrl/usage/event'),
+            headers: _headers,
+            body: jsonEncode({
+              'section': section,
+              if (profile.isProfileSet)
+                'profile': {
+                  'name': profile.personName,
+                  'date_of_birth': profile.dobFormattedForApi,
+                  'time_of_birth': profile.tobFormattedForApi,
+                  'place_of_birth': profile.pob,
+                  'latitude': profile.latitude,
+                  'longitude': profile.longitude,
+                  'timezone': profile.timezone,
+                },
+            }),
+          )
+          .timeout(_timeout);
+    } catch (e) {
+      debugPrint('Usage event not sent: $e');
+    }
+  }
+
+  /// Astrologers added in the admin panel and marked active.
+  static Future<List<Astrologer>> getAstrologers() async {
+    final res = await http.get(Uri.parse('$baseUrl/astrologers'), headers: _headers).timeout(_timeout);
+    if (res.statusCode != 200) throw Exception('Failed to load astrologers: ${res.statusCode}');
+    return [for (final a in jsonDecode(res.body) as List) Astrologer.fromJson(a as Map<String, dynamic>)];
+  }
+
+  /// Sends a message to the admin panel. Returns an error to show, or null when it was sent.
+  static Future<String?> sendFeedback(String message) async {
+    try {
+      final res = await http
+          .post(
+            Uri.parse('$baseUrl/usage/feedback'),
+            headers: _headers,
+            body: jsonEncode({'message': message}),
+          )
+          .timeout(_timeout);
+      if (res.statusCode == 201) return null;
+      return (jsonDecode(res.body) as Map<String, dynamic>)['detail'] as String? ?? 'Your feedback was not sent.';
+    } catch (e) {
+      debugPrint('Feedback not sent: $e');
+      return 'Your feedback was not sent. Check your internet connection and try again.';
+    }
+  }
+
   static String get defaultBaseUrl {
     if (kIsWeb) {
-      return 'http://10.242.54.136:5000/api/v1';
+      // The backend runs on the same machine that serves the website.
+      final host = Uri.base.host.isEmpty ? 'localhost' : Uri.base.host;
+      return 'https://9bdqx5h0-5000.inc1.devtunnels.ms/api/v1';
     }
     try {
       if (Platform.isAndroid) {
         // 10.0.2.2 is default for Android emulator to host loopback; 192.168.29.77 for physical devices
-        return 'http://10.242.54.136:5000/api/v1';
+        return 'https://9bdqx5h0-5000.inc1.devtunnels.ms/api/v1';
       }
     } catch (_) {}  
-    return 'http://10.242.54.136:5000/api/v1';
+    return 'https://9bdqx5h0-5000.inc1.devtunnels.ms/api/v1';
   }
 
   static String get baseUrl {
@@ -46,6 +131,7 @@ class AstroApiService {
       'Content-Type': 'application/json',
       'Accept': 'application/json',
       'ngrok-skip-browser-warning': 'true', // Bypass ngrok HTML warning page
+      ...deviceHeaders,
     };
     if (authToken.isNotEmpty) {
       headers['Authorization'] = 'Bearer $authToken';
@@ -2060,7 +2146,9 @@ class AstroApiService {
     try {
       final res = await http.post(uri, headers: _headers, body: body).timeout(_timeout);
       if (res.statusCode == 200 || res.statusCode == 401) {
-        return jsonDecode(res.body) as Map<String, dynamic>;
+        final data = jsonDecode(res.body) as Map<String, dynamic>;
+        if (data['access_token'] != null) authToken = data['access_token'].toString();
+        return data;
       } else {
         throw Exception('Failed to authenticate admin: ${res.statusCode}');
       }

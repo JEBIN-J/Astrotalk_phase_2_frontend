@@ -74,6 +74,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
         child: SingleChildScrollView(
           padding: EdgeInsets.symmetric(horizontal: 24.w),
           child: Container(
+            constraints: const BoxConstraints(maxWidth: 420),
             padding: EdgeInsets.all(32.w),
             decoration: BoxDecoration(
               color: cardColor,
@@ -94,6 +95,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                 
                 TextField(
                   controller: _usernameController,
+                  textInputAction: TextInputAction.next,
                   style: GoogleFonts.outfit(color: textColor),
                   decoration: InputDecoration(
                     labelText: 'Username',
@@ -110,6 +112,9 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                 TextField(
                   controller: _passwordController,
                   obscureText: true,
+                  onSubmitted: (_) {
+                    if (!_isLoading) _handleLogin();
+                  },
                   style: GoogleFonts.outfit(color: textColor),
                   decoration: InputDecoration(
                     labelText: 'Password',

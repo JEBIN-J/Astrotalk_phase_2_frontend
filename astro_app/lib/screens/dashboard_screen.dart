@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import '../models/astro_item.dart';
 import '../models/astro_models.dart';
 import '../services/astro_api_service.dart';
+import '../services/astrologer_location_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/astro_cards.dart';
 import '../widgets/celestial_animations.dart';
@@ -53,12 +54,20 @@ class _DashboardScreenState extends State<DashboardScreen> with SingleTickerProv
   }
 
   Future<void> _loadLiveDashboardData() async {
-    final muhuratFuture = AstroApiService.getMuhurat();
     final notificationsFuture = AstroApiService.getNotifications();
 
     // 1. Load registered user birth profile from persistent store
     await GlobalBirthProfile().loadSavedProfile();
     final profile = GlobalBirthProfile();
+
+    // Today's sunrise/sunset/Rahu Kaal must be for the user's place, not the
+    // API's New Delhi default: saved location first, else the profile's place.
+    final savedLoc = await AstrologerLocationService.getSavedLocation();
+    final muhuratFuture = AstroApiService.getMuhurat(
+      lat: savedLoc?.latitude ?? profile.latitude,
+      lon: savedLoc?.longitude ?? profile.longitude,
+      tz: savedLoc?.timezone ?? profile.timezone,
+    );
 
     // 2. Fetch ephemeris-calculated user daily insight from backend
     try {

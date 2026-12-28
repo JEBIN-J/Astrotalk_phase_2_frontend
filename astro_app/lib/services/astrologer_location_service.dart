@@ -32,6 +32,18 @@ class AstrologerLocationService {
   /// ValueNotifier to broadcast location updates across all active screens in real-time
   static final ValueNotifier<AstrologerLocation?> locationNotifier = ValueNotifier(null);
 
+  /// The location the user explicitly saved, or null if they never set one
+  /// (unlike [getLocation], this never falls back to a default city).
+  static Future<AstrologerLocation?> getSavedLocation() async {
+    final prefs = await SharedPreferences.getInstance();
+    final city = prefs.getString(_keyCity);
+    final lat = prefs.getDouble(_keyLat);
+    final lon = prefs.getDouble(_keyLon);
+    final tz = prefs.getDouble(_keyTz);
+    if (city == null || lat == null || lon == null || tz == null) return null;
+    return AstrologerLocation(city: city, latitude: lat, longitude: lon, timezone: tz);
+  }
+
   /// Fetch the current saved Astrologer location.
   /// If none has been set yet, queries the backend geocoding service for the first default location.
   static Future<AstrologerLocation> getLocation() async {

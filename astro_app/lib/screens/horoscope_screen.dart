@@ -3017,6 +3017,8 @@ class _HoroscopeScreenState extends State<HoroscopeScreen>
       final pada = s['pada']?.toString() ?? '-';
       final nl = s['nakshatra_lord']?.toString() ?? '-';
       final nlCode = _getLordShortCode(nl);
+      final significance = s['significance']?.toString() ?? '';
+      final prediction = s['prediction']?.toString() ?? '';
 
       processedLagnas.add({
         'idx': idx,
@@ -3027,6 +3029,9 @@ class _HoroscopeScreenState extends State<HoroscopeScreen>
         'nak': nak,
         'pada': pada,
         'nlCode': nlCode,
+        'nl': nl,
+        'significance': significance,
+        'prediction': prediction,
       });
     }
 
@@ -3055,6 +3060,10 @@ class _HoroscopeScreenState extends State<HoroscopeScreen>
                         maxLines: 1,
                       ),
                     ),
+                    Text(
+                      'Tap row for prediction',
+                      style: GoogleFonts.outfit(fontSize: 10.sp, color: isDark ? Colors.white38 : Colors.black45),
+                    ),
                   ],
                 ),
               ),
@@ -3081,19 +3090,22 @@ class _HoroscopeScreenState extends State<HoroscopeScreen>
                         ),
                         ...processedLagnas.map((s) {
                           final isEven = s['idx'] % 2 == 0;
-                          return Container(
-                            height: 38.h,
-                            alignment: Alignment.centerLeft,
-                            color: isEven ? Colors.transparent : (isDark ? Colors.white.withValues(alpha: 0.02) : const Color(0xFFF8FAFC)),
-                            padding: EdgeInsets.symmetric(horizontal: 10.w),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Text(s['code'], style: GoogleFonts.outfit(fontSize: 12.sp, fontWeight: FontWeight.bold, color: const Color(0xFF4338CA))),
-                                SizedBox(height: 2.h),
-                                Text(s['name'], style: GoogleFonts.outfit(fontSize: 9.sp, color: isDark ? Colors.white60 : Colors.black54), maxLines: 1, overflow: TextOverflow.ellipsis),
-                              ],
+                          return InkWell(
+                            onTap: () => _showSpecialLagnaDetailSheet(s, isDark),
+                            child: Container(
+                              height: 38.h,
+                              alignment: Alignment.centerLeft,
+                              color: isEven ? Colors.transparent : (isDark ? Colors.white.withValues(alpha: 0.02) : const Color(0xFFF8FAFC)),
+                              padding: EdgeInsets.symmetric(horizontal: 10.w),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Text(s['code'], style: GoogleFonts.outfit(fontSize: 12.sp, fontWeight: FontWeight.bold, color: const Color(0xFF4338CA))),
+                                  SizedBox(height: 2.h),
+                                  Text(s['name'], style: GoogleFonts.outfit(fontSize: 9.sp, color: isDark ? Colors.white60 : Colors.black54), maxLines: 1, overflow: TextOverflow.ellipsis),
+                                ],
+                              ),
                             ),
                           );
                         }),
@@ -3126,18 +3138,21 @@ class _HoroscopeScreenState extends State<HoroscopeScreen>
                             ),
                             ...processedLagnas.map((s) {
                               final isEven = s['idx'] % 2 == 0;
-                              return Container(
-                                height: 38.h,
-                                color: isEven ? Colors.transparent : (isDark ? Colors.white.withValues(alpha: 0.02) : const Color(0xFFF8FAFC)),
-                                padding: EdgeInsets.symmetric(horizontal: 10.w),
-                                child: Row(
-                                  children: [
-                                    Expanded(flex: 3, child: Text(s['deg'], style: GoogleFonts.outfit(fontSize: 11.5.sp, fontWeight: FontWeight.w500))),
-                                    Expanded(flex: 3, child: Text(s['signDisplay'], style: GoogleFonts.outfit(fontSize: 11.5.sp, fontWeight: FontWeight.w500, color: isDark ? Colors.white : const Color(0xFF0F172A)))),
-                                    Expanded(flex: 4, child: Text(s['nak'], style: GoogleFonts.outfit(fontSize: 11.5.sp, fontWeight: FontWeight.w500, color: isDark ? Colors.white70 : const Color(0xFF334155)))),
-                                    Expanded(flex: 2, child: Text(s['pada'], style: GoogleFonts.outfit(fontSize: 11.5.sp, fontWeight: FontWeight.w600), textAlign: TextAlign.center)),
-                                    Expanded(flex: 3, child: Text(s['nlCode'], style: GoogleFonts.outfit(fontSize: 11.5.sp, fontWeight: FontWeight.w600, color: isDark ? Colors.white70 : const Color(0xFF334155)), textAlign: TextAlign.center)),
-                                  ],
+                              return InkWell(
+                                onTap: () => _showSpecialLagnaDetailSheet(s, isDark),
+                                child: Container(
+                                  height: 38.h,
+                                  color: isEven ? Colors.transparent : (isDark ? Colors.white.withValues(alpha: 0.02) : const Color(0xFFF8FAFC)),
+                                  padding: EdgeInsets.symmetric(horizontal: 10.w),
+                                  child: Row(
+                                    children: [
+                                      Expanded(flex: 3, child: Text(s['deg'], style: GoogleFonts.outfit(fontSize: 11.5.sp, fontWeight: FontWeight.w500))),
+                                      Expanded(flex: 3, child: Text(s['signDisplay'], style: GoogleFonts.outfit(fontSize: 11.5.sp, fontWeight: FontWeight.w500, color: isDark ? Colors.white : const Color(0xFF0F172A)))),
+                                      Expanded(flex: 4, child: Text(s['nak'], style: GoogleFonts.outfit(fontSize: 11.5.sp, fontWeight: FontWeight.w500, color: isDark ? Colors.white70 : const Color(0xFF334155)))),
+                                      Expanded(flex: 2, child: Text(s['pada'], style: GoogleFonts.outfit(fontSize: 11.5.sp, fontWeight: FontWeight.w600), textAlign: TextAlign.center)),
+                                      Expanded(flex: 3, child: Text(s['nlCode'], style: GoogleFonts.outfit(fontSize: 11.5.sp, fontWeight: FontWeight.w600, color: isDark ? Colors.white70 : const Color(0xFF334155)), textAlign: TextAlign.center)),
+                                    ],
+                                  ),
                                 ),
                               );
                             }),
@@ -3153,6 +3168,251 @@ class _HoroscopeScreenState extends State<HoroscopeScreen>
         ),
         SizedBox(height: 24.h),
       ],
+    );
+  }
+
+  void _showSpecialLagnaDetailSheet(Map<String, dynamic> s, bool isDark) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      builder: (ctx) {
+        final code = s['code']?.toString() ?? '';
+        final name = s['name']?.toString() ?? '';
+        final deg = s['deg']?.toString() ?? '-';
+        final sign = s['signDisplay']?.toString() ?? '-';
+        final nak = s['nak']?.toString() ?? '-';
+        final pada = s['pada']?.toString() ?? '-';
+        final lord = s['nl']?.toString() ?? '-';
+        final significance = s['significance']?.toString() ?? '';
+        final prediction = s['prediction']?.toString() ?? '';
+
+        return Container(
+          decoration: BoxDecoration(
+            color: isDark ? const Color(0xFF0F172A) : Colors.white,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
+            border: Border.all(color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0)),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.3),
+                blurRadius: 20,
+                offset: const Offset(0, -4),
+              ),
+            ],
+          ),
+          padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 16.h),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: 44.w,
+                  height: 4.h,
+                  decoration: BoxDecoration(
+                    color: isDark ? Colors.white24 : Colors.grey.shade300,
+                    borderRadius: BorderRadius.circular(2.r),
+                  ),
+                ),
+              ),
+              SizedBox(height: 16.h),
+              Row(
+                children: [
+                  Container(
+                    padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        colors: [Color(0xFF4338CA), Color(0xFF6366F1)],
+                      ),
+                      borderRadius: BorderRadius.circular(10.r),
+                      boxShadow: [
+                        BoxShadow(
+                          color: const Color(0xFF4338CA).withValues(alpha: 0.3),
+                          blurRadius: 6,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
+                    ),
+                    child: Text(
+                      code,
+                      style: GoogleFonts.outfit(
+                        fontSize: 14.sp,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                  SizedBox(width: 12.w),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          name,
+                          style: GoogleFonts.outfit(
+                            fontSize: 16.sp,
+                            fontWeight: FontWeight.bold,
+                            color: isDark ? Colors.white : const Color(0xFF1E293B),
+                          ),
+                        ),
+                        Text(
+                          'Classical Vedic Sphuta & Mathematical Lagna',
+                          style: GoogleFonts.outfit(
+                            fontSize: 11.sp,
+                            color: isDark ? Colors.white54 : Colors.black54,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  IconButton(
+                    icon: Icon(Icons.close_rounded, color: isDark ? Colors.white70 : Colors.black54),
+                    onPressed: () => Navigator.of(ctx).pop(),
+                  ),
+                ],
+              ),
+              SizedBox(height: 16.h),
+              Container(
+                padding: EdgeInsets.all(12.w),
+                decoration: BoxDecoration(
+                  color: isDark ? const Color(0xFF1E293B) : const Color(0xFFF8FAFC),
+                  borderRadius: BorderRadius.circular(14.r),
+                  border: Border.all(color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0)),
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: _buildSphutaInfoCell('Degree', deg, Icons.navigation_rounded, isDark),
+                    ),
+                    Container(width: 1, height: 36.h, color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0)),
+                    Expanded(
+                      child: _buildSphutaInfoCell('Rashi', sign, Icons.star_border_rounded, isDark),
+                    ),
+                    Container(width: 1, height: 36.h, color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0)),
+                    Expanded(
+                      child: _buildSphutaInfoCell('Nakshatra', '$nak ($pada)', Icons.flare_rounded, isDark),
+                    ),
+                    Container(width: 1, height: 36.h, color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0)),
+                    Expanded(
+                      child: _buildSphutaInfoCell('Lord', lord, Icons.person_outline_rounded, isDark),
+                    ),
+                  ],
+                ),
+              ),
+              if (significance.isNotEmpty) ...[
+                SizedBox(height: 14.h),
+                Text(
+                  'Astrological Significance',
+                  style: GoogleFonts.outfit(
+                    fontSize: 12.5.sp,
+                    fontWeight: FontWeight.bold,
+                    color: const Color(0xFF4338CA),
+                  ),
+                ),
+                SizedBox(height: 4.h),
+                Text(
+                  significance,
+                  style: GoogleFonts.outfit(
+                    fontSize: 12.sp,
+                    color: isDark ? Colors.white70 : const Color(0xFF334155),
+                    height: 1.4,
+                  ),
+                ),
+              ],
+              if (prediction.isNotEmpty) ...[
+                SizedBox(height: 14.h),
+                Container(
+                  padding: EdgeInsets.all(12.w),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF4338CA).withValues(alpha: isDark ? 0.15 : 0.06),
+                    borderRadius: BorderRadius.circular(12.r),
+                    border: Border.all(color: const Color(0xFF4338CA).withValues(alpha: 0.25)),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Icon(Icons.auto_awesome_rounded, size: 14.sp, color: const Color(0xFF4338CA)),
+                          SizedBox(width: 6.w),
+                          Text(
+                            'Personalized Chart Prediction',
+                            style: GoogleFonts.outfit(
+                              fontSize: 12.sp,
+                              fontWeight: FontWeight.bold,
+                              color: const Color(0xFF4338CA),
+                            ),
+                          ),
+                        ],
+                      ),
+                      SizedBox(height: 6.h),
+                      Text(
+                        prediction,
+                        style: GoogleFonts.outfit(
+                          fontSize: 12.5.sp,
+                          fontWeight: FontWeight.w500,
+                          color: isDark ? Colors.white : const Color(0xFF1E293B),
+                          height: 1.45,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+              SizedBox(height: 12.h),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.verified_rounded, size: 13.sp, color: const Color(0xFF10B981)),
+                  SizedBox(width: 6.w),
+                  Text(
+                    'Precision Astronomical Ephemeris & Parashari Calculation',
+                    style: GoogleFonts.outfit(
+                      fontSize: 10.5.sp,
+                      color: isDark ? Colors.white38 : Colors.black45,
+                    ),
+                  ),
+                ],
+              ),
+              SizedBox(height: 8.h),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildSphutaInfoCell(String label, String value, IconData icon, bool isDark) {
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: 4.w),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, size: 10.sp, color: isDark ? Colors.white54 : const Color(0xFF64748B)),
+              SizedBox(width: 3.w),
+              Text(
+                label,
+                style: GoogleFonts.outfit(fontSize: 10.sp, color: isDark ? Colors.white54 : const Color(0xFF64748B)),
+              ),
+            ],
+          ),
+          SizedBox(height: 3.h),
+          Text(
+            value,
+            style: GoogleFonts.outfit(
+              fontSize: 11.sp,
+              fontWeight: FontWeight.bold,
+              color: isDark ? Colors.white : const Color(0xFF1E293B),
+            ),
+            textAlign: TextAlign.center,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ],
+      ),
     );
   }
 

@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../services/astro_api_service.dart';
@@ -98,32 +99,14 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
           : RefreshIndicator(
               onRefresh: _fetchStats,
               child: ListView(
-                padding: EdgeInsets.all(16.w),
+                // Keep content centred at a readable width on wide screens.
+                padding: EdgeInsets.symmetric(
+                  vertical: 16.h,
+                  horizontal: math.max(16.w, (MediaQuery.sizeOf(context).width - 1100) / 2),
+                ),
                 physics: const AlwaysScrollableScrollPhysics(),
                 children: [
-                  _buildStatCard(
-                    title: 'Total Users',
-                    value: _stats?['total_users']?.toString() ?? '0',
-                    icon: Icons.people_alt_rounded,
-                    color: const Color(0xFF4338CA),
-                    isDark: isDark,
-                  ),
-                  SizedBox(height: 16.h),
-                  _buildStatCard(
-                    title: 'Active Subscriptions',
-                    value: _stats?['active_subscriptions']?.toString() ?? '0',
-                    icon: Icons.workspace_premium_rounded,
-                    color: const Color(0xFFD97706),
-                    isDark: isDark,
-                  ),
-                  SizedBox(height: 16.h),
-                  _buildStatCard(
-                    title: 'AI Queries Today',
-                    value: _stats?['ai_queries_today']?.toString() ?? '0',
-                    icon: Icons.psychology_rounded,
-                    color: const Color(0xFF0D9488),
-                    isDark: isDark,
-                  ),
+                  _buildStatCards(isDark),
                   SizedBox(height: 24.h),
                   Text(
                     'System Status',
@@ -256,6 +239,52 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
                 ],
               ),
             ),
+    );
+  }
+
+  Widget _buildStatCards(bool isDark) {
+    final cards = [
+      _buildStatCard(
+        title: 'Total Users',
+        value: _stats?['total_users']?.toString() ?? '0',
+        icon: Icons.people_alt_rounded,
+        color: const Color(0xFF4338CA),
+        isDark: isDark,
+      ),
+      _buildStatCard(
+        title: 'Active Subscribers',
+        value: _stats?['active_subscribers']?.toString() ?? '0',
+        icon: Icons.workspace_premium_rounded,
+        color: const Color(0xFFD97706),
+        isDark: isDark,
+      ),
+      _buildStatCard(
+        title: 'AI Calls Made',
+        value: _stats?['ai_calls_made']?.toString() ?? '0',
+        icon: Icons.psychology_rounded,
+        color: const Color(0xFF0D9488),
+        isDark: isDark,
+      ),
+    ];
+
+    // Side by side on desktop-width windows, stacked on narrow ones.
+    if (MediaQuery.sizeOf(context).width >= 900) {
+      return Row(
+        children: [
+          for (var i = 0; i < cards.length; i++) ...[
+            if (i > 0) const SizedBox(width: 16),
+            Expanded(child: cards[i]),
+          ],
+        ],
+      );
+    }
+    return Column(
+      children: [
+        for (var i = 0; i < cards.length; i++) ...[
+          if (i > 0) SizedBox(height: 16.h),
+          cards[i],
+        ],
+      ],
     );
   }
 

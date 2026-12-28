@@ -35,6 +35,7 @@ class TarotService {
       'Accept': 'application/json',
       'ngrok-skip-browser-warning': 'true',
       'X-User-Id': uid,
+      ...AstroApiService.deviceHeaders,
     };
     if (AstroApiService.authToken.isNotEmpty) {
       headers['Authorization'] = 'Bearer ${AstroApiService.authToken}';

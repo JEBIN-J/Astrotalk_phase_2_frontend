@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/astro_item.dart';
 import '../models/astro_models.dart';
+import '../services/astro_api_service.dart';
 import 'horoscope_screen.dart';
 import 'prashna_screen.dart';
 import 'horary_screen.dart';
@@ -24,6 +25,7 @@ class AstroFeatureDialogs {
     AppColorPalette currentPalette = AppColorPalette.midnightCosmic,
   }) {
     Widget targetScreen;
+    AstroApiService.trackSectionOpened(item.title);
 
     switch (item.id) {
       case 'horoscope':
