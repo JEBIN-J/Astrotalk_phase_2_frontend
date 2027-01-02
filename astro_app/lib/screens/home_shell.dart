@@ -9,6 +9,7 @@ import 'account_screens.dart';
 import 'astrologers_screen.dart';
 import 'dashboard_screen.dart';
 import 'home_screen.dart';
+import 'whatsapp_sheet.dart';
 
 enum HomeTab { home, consult, services, orders, profile }
 
@@ -43,6 +44,9 @@ class _HomeShellState extends State<HomeShell> {
   void initState() {
     super.initState();
     _loadAstrologers();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) WhatsAppSheet.askOnce(context);
+    });
   }
 
   Future<void> _loadAstrologers() async {

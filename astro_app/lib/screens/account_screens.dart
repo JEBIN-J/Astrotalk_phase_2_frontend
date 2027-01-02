@@ -7,6 +7,7 @@ import '../widgets/home_parts.dart';
 import 'astrologers_screen.dart';
 import 'remedies_screen.dart';
 import 'settings_screen.dart';
+import 'whatsapp_sheet.dart';
 
 /// Orders tab. There is no order history yet, so it explains where orders will appear.
 class OrdersScreen extends StatelessWidget {
@@ -92,6 +93,7 @@ class ProfileScreen extends StatelessWidget {
               child: Column(children: [
                 tile(Icons.receipt_long_rounded, 'My Orders', onOpenOrders),
                 tile(Icons.account_balance_wallet_rounded, 'Wallet & Payments', () => openComingSoon(context, 'Wallet')),
+                tile(Icons.chat_rounded, 'WhatsApp messages', () => WhatsAppSheet.open(context)),
                 tile(Icons.spa_rounded, 'Remedies', () => push(Scaffold(backgroundColor: c.background, body: RemediesScreen(currentPalette: currentPalette)))),
                 tile(
                   c.isDark ? Icons.light_mode_rounded : Icons.dark_mode_rounded,

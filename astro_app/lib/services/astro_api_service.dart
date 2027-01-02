@@ -100,6 +100,24 @@ class AstroApiService {
     }
   }
 
+  /// Saves the number this user agreed to get WhatsApp messages on, or removes it when null.
+  /// Returns the saved number and an error to show, if any.
+  static Future<(String?, String?)> setWhatsAppNumber(String? phone) async {
+    final url = Uri.parse('$baseUrl/usage/whatsapp');
+    try {
+      final res = await (phone == null
+              ? http.delete(url, headers: _headers)
+              : http.put(url, headers: _headers, body: jsonEncode({'phone': phone, 'agreed': true})))
+          .timeout(_timeout);
+      final data = jsonDecode(res.body) as Map<String, dynamic>;
+      if (res.statusCode == 200) return (data['phone'] as String?, null);
+      return (null, data['detail'] as String? ?? 'Your number was not saved. Please try again.');
+    } catch (e) {
+      debugPrint('WhatsApp number not saved: $e');
+      return (null, 'This was not saved. Check your internet connection and try again.');
+    }
+  }
+
   static String get defaultBaseUrl {
     if (kIsWeb) {
       // The backend runs on the same machine that serves the website.

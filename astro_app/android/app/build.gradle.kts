@@ -42,6 +42,11 @@ kotlin {
     }
 }
 
+dependencies {
+    // Google's phone number picker, used in MainActivity.
+    implementation("com.google.android.gms:play-services-auth:21.3.0")
+}
+
 flutter {
     source = "../.."
 }
