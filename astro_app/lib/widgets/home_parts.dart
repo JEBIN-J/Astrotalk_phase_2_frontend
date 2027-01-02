@@ -16,6 +16,9 @@ class HomeColors {
   static const gold = Color(0xFFF59E0B);
   static const ink = Color(0xFF0F172A);
 
+  /// Deep blue of the header, banners and bottom bar, the same in both themes.
+  static const navy = Color(0xFF0B1546);
+
   Color get background => isDark ? const Color(0xFF040133) : const Color(0xFFF8FAFC);
   Color get card => isDark ? const Color(0xFF103578) : Colors.white;
   Color get border => isDark ? const Color(0xFF1D54B2) : const Color(0xFFE2E8F0);

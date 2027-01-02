@@ -5,15 +5,15 @@ import '../models/astrologer.dart';
 import '../services/astro_api_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/home_parts.dart';
+import 'account_screens.dart';
 import 'astrologers_screen.dart';
 import 'dashboard_screen.dart';
 import 'home_screen.dart';
-import 'remedies_screen.dart';
 
-enum HomeTab { home, chat, services, call, remedies }
+enum HomeTab { home, consult, services, orders, profile }
 
-/// The app's main frame: bottom navigation around the home, astrologer,
-/// services and remedies pages. "Services" is the full [DashboardScreen].
+/// The app's main frame: bottom navigation around the home, consult,
+/// services, orders and profile pages. "Services" is the full [DashboardScreen].
 class HomeShell extends StatefulWidget {
   final VoidCallback onToggleTheme;
   final bool isDark;
@@ -35,7 +35,7 @@ class HomeShell extends StatefulWidget {
 class _HomeShellState extends State<HomeShell> {
   HomeTab _tab = HomeTab.home;
 
-  /// Shared by the home, chat and call pages. Null while loading.
+  /// Shared by the home and consult pages. Null while loading.
   List<Astrologer>? _astrologers;
   bool _failed = false;
 
@@ -73,25 +73,21 @@ class _HomeShellState extends State<HomeShell> {
         onReload: _loadAstrologers,
         onOpenTab: _open,
       ),
-      for (final mode in [ContactMode.chat, ContactMode.call])
-        AstrologersScreen(
-          mode: mode,
-          currentPalette: widget.currentPalette,
-          astrologers: _astrologers,
-          failed: _failed,
-          onReload: _loadAstrologers,
-        ),
-      RemediesScreen(currentPalette: widget.currentPalette),
-    ];
-    pages.insert(
-      HomeTab.services.index,
+      AstrologersScreen(
+        currentPalette: widget.currentPalette,
+        astrologers: _astrologers,
+        failed: _failed,
+        onReload: _loadAstrologers,
+      ),
       DashboardScreen(
         isDark: widget.isDark,
         onToggleTheme: widget.onToggleTheme,
         currentPalette: widget.currentPalette,
         onSelectPalette: widget.onSelectPalette,
       ),
-    );
+      OrdersScreen(currentPalette: widget.currentPalette, onConsult: () => _open(HomeTab.consult)),
+      ProfileScreen(currentPalette: widget.currentPalette, onToggleTheme: widget.onToggleTheme, onOpenOrders: () => _open(HomeTab.orders)),
+    ];
 
     return PopScope(
       canPop: _tab == HomeTab.home,
@@ -107,10 +103,11 @@ class _HomeShellState extends State<HomeShell> {
         ),
         bottomNavigationBar: NavigationBarTheme(
           data: NavigationBarThemeData(
-            backgroundColor: c.isDark ? const Color(0xFF0A034D) : Colors.white,
-            indicatorColor: HomeColors.gold.withValues(alpha: c.isDark ? 0.3 : 0.25),
-            iconTheme: WidgetStateProperty.resolveWith((s) => IconThemeData(size: 23.r, color: s.contains(WidgetState.selected) ? c.accent : c.muted)),
-            labelTextStyle: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? homeText(11.5, c.accent, FontWeight.w700) : homeText(11.5, c.muted)),
+            backgroundColor: HomeColors.navy,
+            indicatorColor: HomeColors.gold.withValues(alpha: 0.22),
+            indicatorShape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r), side: BorderSide(color: HomeColors.gold.withValues(alpha: 0.6))),
+            iconTheme: WidgetStateProperty.resolveWith((s) => IconThemeData(size: 23.r, color: s.contains(WidgetState.selected) ? HomeColors.gold : Colors.white70)),
+            labelTextStyle: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? homeText(11.5, HomeColors.gold, FontWeight.w700) : homeText(11.5, Colors.white70)),
           ),
           child: NavigationBar(
             height: 66.h,
@@ -118,10 +115,10 @@ class _HomeShellState extends State<HomeShell> {
             onDestinationSelected: (i) => _open(HomeTab.values[i]),
             destinations: const [
               NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home_rounded), label: 'Home'),
-              NavigationDestination(icon: Icon(Icons.chat_bubble_outline_rounded), selectedIcon: Icon(Icons.chat_bubble_rounded), label: 'Chat'),
+              NavigationDestination(icon: Icon(Icons.headset_mic_outlined), selectedIcon: Icon(Icons.headset_mic_rounded), label: 'Consult'),
               NavigationDestination(icon: Icon(Icons.grid_view_outlined), selectedIcon: Icon(Icons.grid_view_rounded), label: 'Services'),
-              NavigationDestination(icon: Icon(Icons.call_outlined), selectedIcon: Icon(Icons.call_rounded), label: 'Call'),
-              NavigationDestination(icon: Icon(Icons.spa_outlined), selectedIcon: Icon(Icons.spa_rounded), label: 'Remedies'),
+              NavigationDestination(icon: Icon(Icons.receipt_long_outlined), selectedIcon: Icon(Icons.receipt_long_rounded), label: 'Orders'),
+              NavigationDestination(icon: Icon(Icons.person_outline_rounded), selectedIcon: Icon(Icons.person_rounded), label: 'Profile'),
             ],
           ),
         ),

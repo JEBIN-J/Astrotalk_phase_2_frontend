@@ -7,7 +7,8 @@ import '../widgets/home_parts.dart';
 
 enum ContactMode {
   chat('Chat', Icons.chat_rounded),
-  call('Call', Icons.call_rounded);
+  call('Call', Icons.call_rounded),
+  video('Video', Icons.videocam_rounded);
 
   final String label;
   final IconData icon;
@@ -16,6 +17,44 @@ enum ContactMode {
 
 /// Starts a chat or call. Live sessions aren't built yet, so this says so.
 void contactAstrologer(BuildContext context, Astrologer a, ContactMode mode) => openComingSoon(context, '${mode.label} with ${a.name}');
+
+/// Small Chat, Call and Video buttons side by side.
+class ContactButtons extends StatelessWidget {
+  final Astrologer astrologer;
+  const ContactButtons(this.astrologer, {super.key});
+
+  static const _colors = {
+    ContactMode.chat: Color(0xFF2563EB),
+    ContactMode.call: Color(0xFF16A34A),
+    ContactMode.video: Color(0xFF9333EA),
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final c = HomeColors.of(context);
+    return Row(spacing: 5.w, children: [
+      for (final mode in ContactMode.values)
+        Expanded(
+          child: Material(
+            color: _colors[mode]!.withValues(alpha: c.isDark ? 0.22 : 0.1),
+            borderRadius: BorderRadius.circular(10.r),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(10.r),
+              onTap: () => contactAstrologer(context, astrologer, mode),
+              child: Padding(
+                padding: EdgeInsets.symmetric(vertical: 6.h),
+                child: Column(children: [
+                  Icon(mode.icon, size: 17.r, color: c.isDark ? Colors.white : _colors[mode]),
+                  SizedBox(height: 2.h),
+                  Text(mode.label, style: homeText(10.5, c.text, FontWeight.w600)),
+                ]),
+              ),
+            ),
+          ),
+        ),
+    ]);
+  }
+}
 
 /// Coloured title bar for pages in the bottom navigation.
 class PageHeader extends StatelessWidget {
@@ -32,7 +71,17 @@ class PageHeader extends StatelessWidget {
         ),
         child: SafeArea(
           bottom: false,
-          child: Padding(padding: EdgeInsets.fromLTRB(18.w, 14.h, 18.w, 20.h), child: Text(title, style: homeText(21, Colors.white, FontWeight.w800))),
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(18.w, 14.h, 18.w, 20.h),
+            child: Row(children: [
+              // Pages opened on top of the tabs get a way back.
+              if (ModalRoute.of(context)?.canPop ?? false) ...[
+                InkResponse(onTap: () => Navigator.maybePop(context), child: Icon(Icons.arrow_back_rounded, color: Colors.white, size: 24.r)),
+                SizedBox(width: 12.w),
+              ],
+              Expanded(child: Text(title, style: homeText(21, Colors.white, FontWeight.w800))),
+            ]),
+          ),
         ),
       );
 }
@@ -55,7 +104,6 @@ class AstrologersNotice extends StatelessWidget {
 }
 
 class AstrologersScreen extends StatelessWidget {
-  final ContactMode mode;
   final AppColorPalette currentPalette;
   final List<Astrologer>? astrologers;
   final bool failed;
@@ -63,7 +111,6 @@ class AstrologersScreen extends StatelessWidget {
 
   const AstrologersScreen({
     super.key,
-    required this.mode,
     required this.currentPalette,
     required this.astrologers,
     required this.failed,
@@ -75,7 +122,7 @@ class AstrologersScreen extends StatelessWidget {
     final c = HomeColors.of(context);
     final list = astrologers ?? const <Astrologer>[];
     return Column(children: [
-      PageHeader('${mode.label} with Astrologer', palette: currentPalette),
+      PageHeader('Consult an Astrologer', palette: currentPalette),
       Expanded(
         child: RefreshIndicator(
           onRefresh: onReload,
@@ -107,10 +154,10 @@ class AstrologersScreen extends StatelessWidget {
                 Text(a.languages.join(', '), maxLines: 1, overflow: TextOverflow.ellipsis, style: homeText(12.5, c.muted, FontWeight.w400)),
                 Text('Experience: ${a.experienceText}', style: homeText(12.5, c.muted, FontWeight.w400)),
                 Text('₹${a.price}/min', style: homeText(14, c.text, FontWeight.w700)),
+                SizedBox(height: 8.h),
+                ContactButtons(a),
               ]),
             ),
-            SizedBox(width: 8.w),
-            GoldButton(mode.label, onPressed: () => contactAstrologer(context, a, mode)),
           ]),
         ),
       );
@@ -153,7 +200,7 @@ void showAstrologer(BuildContext context, Astrologer a) {
           SizedBox(height: 20.h),
           Row(children: [
             for (final mode in ContactMode.values) ...[
-              if (mode != ContactMode.values.first) SizedBox(width: 12.w),
+              if (mode != ContactMode.values.first) SizedBox(width: 8.w),
               Expanded(
                 child: GoldButton(mode.label, icon: mode.icon, onPressed: () {
                   Navigator.pop(sheet);
